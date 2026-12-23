@@ -1,0 +1,429 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROLICS - Classic Roblox Style</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf1;color:#333;font:13px Arial}
+header{background:linear-gradient(#b9d3e5,#a9c9df);color:#29445b;padding:12px 18px;border-bottom:3px solid #88aec9}
+.brand{font-size:30px;font-weight:bold}
+nav{background:#a9c9df;padding:9px;display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid #88aec9}
+nav button{background:transparent;border:0;color:#29445b;font-weight:bold;cursor:pointer;padding:8px 11px;border-radius:3px}
+nav button:hover,nav button.active{background:#8fb6d2;color:#fff;text-decoration:none}
+main{max-width:1100px;margin:18px auto;padding:0 12px}
+.page{display:none}
+.page.active{display:block}
+.panel{background:white;border:1px solid #c6cbd0;padding:15px;margin-bottom:14px}
+h2{font-size:19px;border-bottom:1px solid #ddd;padding-bottom:9px}
+h3{color:#466d89}
+button{cursor:pointer;border:1px solid #aab7c1;background:linear-gradient(white,#e5e9ed);padding:8px 12px;border-radius:3px;color:#344d60}
+button:hover{background:#d9e8f2}
+input,textarea{padding:9px;border:1px solid #bac5cd;margin:5px 0;max-width:100%}
+textarea{width:100%;height:85px}
+.games-layout{display:grid;grid-template-columns:125px 1fr;gap:12px}
+.sidebar{background:#f5f5f5;border:1px solid #ddd;padding:10px}
+.sidebar button{display:block;width:100%;text-align:left;margin:4px 0}
+.tabs{background:#eee;padding:8px;margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap}
+.tabs input{margin-left:auto}
+.game-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.game-tile{border:1px solid #ddd;padding:6px;cursor:pointer;background:white}
+.game-tile:hover{background:#edf5fa;border-color:#9bbbd1}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#dceaf2;display:block}
+.game-tile strong{display:block;margin-top:6px;min-height:28px}
+.game-tile small{color:#66839a}
+.detail-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.cover{width:100%;aspect-ratio:16/9;object-fit:cover;background:#dceaf2;border:1px solid #bbb}
+.play{background:linear-gradient(#42d94e,#07982a);color:white;border:2px solid #16832a;font-size:23px;padding:11px 36px;margin:8px 8px 8px 0}
+.info-row{border-bottom:1px solid #ddd;padding:8px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.card{border:1px solid #ddd;background:#fafafa;padding:12px}
+.item-photo{width:100%;height:120px;object-fit:cover;background:#e5edf2}
+#gameplay{margin-top:15px;padding:15px;background:#f1f6f9;border:1px solid #cbd9e2}
+footer{text-align:center;color:#788895;padding:22px}
+@media(max-width:650px){
+.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.games-layout{grid-template-columns:90px 1fr}
+.detail-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div id="topUser" style="float:right">Welcome, Guest</div>
+<div class="brand">ROLICS</div>
+<div>Imagine • Create • Play</div>
+</header>
+
+<nav>
+<button class="active" onclick="go('home',this)">Home</button>
+<button onclick="go('games',this)">Games</button>
+<button onclick="go('catalog',this)">Catalog</button>
+<button onclick="go('people',this)">People</button>
+<button onclick="go('club',this)">Builders Club</button>
+<button onclick="go('contests',this)">Contests</button>
+<button onclick="go('forum',this)">Forum</button>
+<button onclick="go('blog',this)">Blog</button>
+<button onclick="go('help',this)">Help</button>
+<button onclick="go('profile',this)">My ROLICS</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<div class="panel">
+<h2>Welcome to ROLICS!</h2>
+<p>Welcome to the classic ROLICS community.</p>
+<button onclick="go('games')">Browse Games</button>
+<button onclick="go('catalog')">Visit Catalog</button>
+</div>
+<div class="panel">
+<h2>Featured Games</h2>
+<div id="featuredGames" class="game-grid"></div>
+</div>
+</section>
+
+<section id="games" class="page">
+<div class="panel">
+<h2>Games</h2>
+<div class="games-layout">
+<aside class="sidebar">
+<b>Sorted By</b>
+<button onclick="sortGames('popular')">Popular</button>
+<button onclick="sortGames('az')">A-Z</button>
+<hr>
+<b>Genres</b>
+<button onclick="filterGenre('All')">All</button>
+<button onclick="filterGenre('Adventure')">Adventure</button>
+<button onclick="filterGenre('Building')">Building</button>
+<button onclick="filterGenre('Racing')">Racing</button>
+</aside>
+<div>
+<div class="tabs">
+<button>Games</button>
+<button onclick="alert('Personal Servers coming soon!')">Personal Servers</button>
+<input id="gameSearch" placeholder="Search games..." oninput="renderGames()">
+</div>
+<div id="gameGrid" class="game-grid"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="gameDetail" class="page">
+<div class="panel">
+<button onclick="go('games')">← Back to Games</button>
+<h2 id="detailTitle">Game Details</h2>
+<div class="detail-grid">
+<div>
+<img id="detailCover" class="cover" alt="Game thumbnail">
+<br>
+<button class="play" onclick="launchGame()">▶ PLAY</button>
+<button onclick="favoriteGame()">★ Favorite</button>
+</div>
+<div>
+<div class="info-row"><b>By:</b> Roblox Creator</div>
+<div class="info-row"><b>Genre:</b> <span id="detailGenre"></span></div>
+<div class="info-row"><b>Place ID:</b> <span id="detailId"></span></div>
+<h3>Description</h3>
+<p id="detailDescription"></p>
+</div>
+</div>
+<hr>
+<h3>Badges</h3>
+<div class="card">Welcome Badge</div>
+<div id="gameplay"></div>
+</div>
+</section>
+
+<section id="catalog" class="page">
+<div class="panel">
+<h2>Catalog</h2>
+<div class="cards" id="items"></div>
+</div>
+</section>
+
+<section id="people" class="page">
+<div class="panel">
+<h2>People</h2>
+<input id="peopleSearch" placeholder="Search players..." oninput="renderPeople()">
+<div id="peopleList" class="cards"></div>
+</div>
+</section>
+
+<section id="club" class="page">
+<div class="panel">
+<h2>Builders Club</h2>
+<h3>Build more. Create more.</h3>
+<p>Welcome to ROLICS Builders Club!</p>
+</div>
+</section>
+
+<section id="contests" class="page">
+<div class="panel">
+<h2>Contests</h2>
+<h3>Build of the Week</h3>
+<p>Show your creativity!</p>
+<button onclick="joinContest()">Join Contest</button>
+<div id="contestStatus"></div>
+</div>
+</section>
+
+<section id="forum" class="page">
+<div class="panel">
+<h2>Forum</h2>
+<textarea id="forumMessage" placeholder="Write a message..."></textarea>
+<button onclick="postForum()">Post Message</button>
+<div id="forumPosts"></div>
+</div>
+</section>
+
+<section id="blog" class="page">
+<div class="panel">
+<h2>ROLICS Blog</h2>
+<h3>Welcome to ROLICS!</h3>
+<p>Explore our classic-inspired community.</p>
+</div>
+</section>
+
+<section id="help" class="page">
+<div class="panel">
+<h2>Help Center</h2>
+<p>Open Games, choose a game, then press PLAY.</p>
+<p>Use My ROLICS to create an account or log in.</p>
+</div>
+</section>
+
+<section id="profile" class="page">
+<div class="panel">
+<h2>My ROLICS</h2>
+<div id="profileInfo">Not logged in.</div>
+<div id="auth">
+<h3>Sign Up</h3>
+<input id="signupName" placeholder="Username">
+<input id="signupPassword" type="password" placeholder="Password">
+<button onclick="signup()">Sign Up</button>
+<hr>
+<h3>Log In</h3>
+<input id="loginName" placeholder="Username">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="login()">Log In</button>
+<p><button onclick="guest()">Become Guest</button></p>
+</div>
+<div id="accountActions" hidden>
+<button onclick="logout()">Log Out</button>
+</div>
+</div>
+</section>
+
+</main>
+<footer>ROLICS © 2026</footer>
+
+<script>
+const games=[
+{name:'Natural Disaster Survival',id:189707,genre:'Adventure'},
+{name:'Build A Boat For Treasure',id:537413528,genre:'Building'},
+{name:'Hide and Seek Extreme',id:205224386,genre:'Adventure'},
+{name:'Speed Run 4',id:183364845,genre:'Racing'},
+{name:'Work at a Pizza Place',id:192800,genre:'Adventure'}
+];
+
+let selectedGame=null;
+let genre='All';
+let sortMode='popular';
+
+function thumbnail(id){
+return 'https://thumbnails.roblox.com/v1/places/'+id+'/thumbnail?size=768x432&format=Png&isCircular=false';
+}
+
+function go(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+window.scrollTo(0,0);
+if(id==='profile')renderProfile();
+if(id==='people')renderPeople();
+if(id==='forum')renderForum();
+}
+
+function gameCard(g){
+return `<div class="game-tile" onclick="openGame(${g.id})">
+<img class="thumb" src="${thumbnail(g.id)}" alt="${g.name}" loading="lazy">
+<strong>${g.name}</strong>
+<small>${g.genre}</small>
+</div>`;
+}
+
+function renderGames(){
+let q=document.getElementById('gameSearch').value.toLowerCase();
+let list=games.filter(g=>(genre==='All'||g.genre===genre)&&g.name.toLowerCase().includes(q));
+if(sortMode==='az')list.sort((a,b)=>a.name.localeCompare(b.name));
+document.getElementById('gameGrid').innerHTML=list.map(gameCard).join('')||'<p>No games found.</p>';
+}
+
+function filterGenre(g){genre=g;renderGames()}
+function sortGames(s){sortMode=s;renderGames()}
+
+function openGame(id){
+selectedGame=games.find(g=>g.id===id);
+if(!selectedGame)return;
+document.getElementById('detailTitle').textContent=selectedGame.name;
+document.getElementById('detailCover').src=thumbnail(id);
+document.getElementById('detailGenre').textContent=selectedGame.genre;
+document.getElementById('detailId').textContent=id;
+document.getElementById('detailDescription').textContent='Explore '+selectedGame.name+' on Roblox!';
+document.getElementById('gameplay').innerHTML='';
+go('gameDetail');
+}
+
+function launchGame(){
+if(!selectedGame)return;
+document.getElementById('gameplay').innerHTML=
+'<h3>Ready to play?</h3><p>This demo page shows the Roblox game details.</p><button onclick="window.open(\'https://www.roblox.com/games/'+selectedGame.id+'\',\'_blank\')">Open on Roblox</button>';
+}
+
+function favoriteGame(){
+if(!selectedGame)return;
+let favs=JSON.parse(localStorage.getItem('rolicsFavorites')||'[]');
+if(!favs.includes(selectedGame.id))favs.push(selectedGame.id);
+localStorage.setItem('rolicsFavorites',JSON.stringify(favs));
+alert('Added to Favorites!');
+}
+
+document.getElementById('featuredGames').innerHTML=games.slice(0,3).map(gameCard).join('');
+
+const items=[
+['Classic Hat','https://tr.rbxcdn.com/'],
+['Cool Shades','https://tr.rbxcdn.com/'],
+['Blue Cap','https://tr.rbxcdn.com/']
+];
+document.getElementById('items').innerHTML=items.map(i=>
+`<div class="card"><h3>${i[0]}</h3><p>Classic avatar item</p><button onclick="alert('Item selected!')">View Item</button></div>`
+).join('');
+
+function accounts(){return JSON.parse(localStorage.getItem('rolicsAccounts')||'{}')}
+function current(){return JSON.parse(localStorage.getItem('rolicsSession')||'null')}
+
+function signup(){
+let u=document.getElementById('signupName').value.trim();
+let p=document.getElementById('signupPassword').value;
+if(!u||!p)return alert('Enter username and password.');
+let a=accounts();
+if(a[u])return alert('Username already exists.');
+a[u]={password:p};
+localStorage.setItem('rolicsAccounts',JSON.stringify(a));
+localStorage.setItem('rolicsSession',JSON.stringify({username:u}));
+renderProfile();
+alert('Account created!');
+}
+
+function login(){
+let u=document.getElementById('loginName').value.trim();
+let p=document.getElementById('loginPassword').value;
+let a=accounts();
+if(!a[u]||a[u].password!==p)return alert('Incorrect username or password.');
+localStorage.setItem('rolicsSession',JSON.stringify({username:u}));
+renderProfile();
+alert('Welcome back!');
+}
+
+function guest(){
+localStorage.setItem('rolicsSession',JSON.stringify({username:'Guest',guest:true}));
+renderProfile();
+}
+
+function logout(){
+localStorage.removeItem('rolicsSession');
+renderProfile();
+}
+
+function renderProfile(){
+let s=current();
+document.getElementById('auth').hidden=!!s;
+document.getElementById('accountActions').hidden=!s;
+document.getElementById('profileInfo').textContent=s?'Welcome, '+s.username:'Not logged in.';
+document.getElementById('topUser').textContent=s?'Welcome, '+s.username:'Welcome, Guest';
+}
+
+function renderPeople(){
+let q=document.getElementById('peopleSearch').value.toLowerCase();
+let a=accounts();
+let names=Object.keys(a).filter(n=>n.toLowerCase().includes(q));
+document.getElementById('peopleList').innerHTML=names.map(n=>
+`<div class="card"><b>${n}</b><p>ROLICS Member</p></div>`).join('')||'<p>No members yet.</p>';
+}
+
+function joinContest(){
+let s=current();
+if(!s)return alert('Log in or become a guest first.');
+document.getElementById('contestStatus').textContent=s.username+' joined the contest!';
+}
+
+function postForum(){
+let t=document.getElementById('forumMessage').value.trim();
+if(!t)return;
+let p=JSON.parse(localStorage.getItem('rolicsForum')||'[]');
+let s=current();
+p.unshift({user:s?s.username:'Guest',text:t});
+localStorage.setItem('rolicsForum',JSON.stringify(p));
+document.getElementById('forumMessage').value='';
+renderForum();
+}
+
+function renderForum(){
+let p=JSON.parse(localStorage.getItem('rolicsForum')||'[]');
+document.getElementById('forumPosts').innerHTML=p.map(x=>
+`<div class="card"><b>${x.user.replace(/[&<>"']/g,'')}</b><p>${x.text.replace(/[&<>"']/g,'')}</p></div>`
+).join('')||'<p>No posts yet.</p>';
+}
+
+renderGames();
+renderProfile();
+renderForum();
+</script>
+
+<script>
+/* ROLICS navigation safety patch: explicitly show the requested page. */
+(function () {
+  const validPages = ['home','games','gameDetail','catalog','people','club','contests','forum','blog','help','profile'];
+  function showPage(pageId, button) {
+    if (!validPages.includes(pageId)) return;
+    const target = document.getElementById(pageId);
+    if (!target) return;
+    document.querySelectorAll('main .page').forEach(function (page) {
+      page.classList.remove('active');
+      page.style.display = 'none';
+    });
+    target.classList.add('active');
+    target.style.display = 'block';
+    document.querySelectorAll('nav button').forEach(function (b) { b.classList.remove('active'); });
+    if (button) button.classList.add('active');
+    else {
+      const labels = {home:'Home',games:'Games',catalog:'Catalog',people:'People',club:'Builders Club',contests:'Contests',forum:'Forum',blog:'Blog',help:'Help',profile:'My ROLICS'};
+      document.querySelectorAll('nav button').forEach(function (b) { if (b.textContent.trim() === labels[pageId]) b.classList.add('active'); });
+    }
+    if (pageId === 'profile' && typeof renderProfile === 'function') renderProfile();
+    if (pageId === 'people' && typeof renderPeople === 'function') renderPeople();
+    if (pageId === 'forum' && typeof renderForum === 'function') renderForum();
+    window.scrollTo(0, 0);
+  }
+  window.go = showPage;
+  document.addEventListener('click', function (event) {
+    const navButton = event.target.closest('nav button');
+    if (!navButton) return;
+    const label = navButton.textContent.trim();
+    const map = {'Home':'home','Games':'games','Catalog':'catalog','People':'people','Builders Club':'club','Contests':'contests','Forum':'forum','Blog':'blog','Help':'help','My ROLICS':'profile'};
+    if (map[label]) { event.preventDefault(); event.stopImmediatePropagation(); showPage(map[label], navButton); }
+  }, true);
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('main .page').forEach(function (page) { page.style.display = page.id === 'home' ? 'block' : 'none'; });
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "appId": "com.rolics.classic2011",
+  "appName": "ROLICS",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#A9CBE3",
+    "preferredContentMode": "mobile"
+  }
+}
